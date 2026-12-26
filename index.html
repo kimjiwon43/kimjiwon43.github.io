@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preload" as="image" href="images/hero-spring.jpg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#games">게임으로 바로 가기</a>
@@ -52,7 +52,7 @@
 <main>
   <nav class="shelf" id="games" aria-label="게임 고르기">
     <a href="#sanhaeng2"><img src="images/sanhaeng2.jpg" alt="" width="1280" height="720"><b>산행 2</b><span>매달려 오르기</span></a>
-    <a href="#room"><img src="images/room.jpg" alt="" width="1392" height="752"><b>남겨진 방</b><span>한옥 청소</span></a>
+    <a href="#room"><img class="up" src="images/room-cover.jpg" alt="" width="630" height="500"><b>남겨진 방</b><span>한옥 청소</span></a>
     <a href="#sugar"><img src="images/sugar.jpg" alt="" width="1024" height="578"><b>설탕성</b><span>탈출 액션</span></a>
     <a href="#park"><img src="images/park.jpg" alt="" width="1024" height="578"><b>놀이공원</b><span>탐험과 생존</span></a>
     <a href="#sanhaeng"><img src="images/san.jpg" alt="" width="1024" height="578"><b>산행</b><span>등산 러너</span></a>
@@ -80,22 +80,18 @@
     </div>
   </section>
 
-  <section class="game full room" id="room" aria-labelledby="h-room">
+  <section class="game flip room" id="room" aria-labelledby="h-room">
     <div class="copy">
       <h2 id="h-room">남겨진 방</h2>
-      <p class="hook">어두운 일곱 방에 다시 불을 켜세요.</p>
-      <p>할머니가 떠난 옛집에 손전등 하나와 걸레 몇 장을 들고 들어가요. 먼지를 문질러 닦고 기억 조각을 찾으면, 닦인 자리부터 색과 빛이 돌아와요.</p>
-      <ul class="facts"><li>브라우저에서 걷는 3D 한옥</li><li>소리와 함께하는 청소</li><li>한국어, 영어, 중국어</li></ul>
+      <p class="hook">The Room Left Behind</p>
+      <p>오래 비어 있던 한옥 방을 손으로 문질러 닦으면, 닦인 자리부터 색과 빛이 돌아와요. 소리와 함께 천천히 복원하는 게임이에요.</p>
+      <ul class="facts"><li>ASMR</li><li>문질러 복원</li><li>한옥</li></ul>
       <div class="actions">
         <a class="btn main" href="https://kimjiwon43.github.io/namgyeojin-bang-play/" target="_blank" rel="noopener">남겨진 방 하기</a>
         <a class="btn" href="https://kimjiwon43.itch.io/namgyeojin-demo" target="_blank" rel="noopener">itch.io에서 보기</a>
       </div>
     </div>
-    <div class="shots">
-      <img src="images/room-1.jpg" alt="마루에서 수박을 먹는 가족의 기억" width="960" height="519" loading="lazy">
-      <img src="images/room-2.jpg" alt="할머니 곁에서 공부하는 아이의 기억" width="960" height="519" loading="lazy">
-      <img src="images/room-3.jpg" alt="처마 밑 전구를 밝히는 기억" width="960" height="519" loading="lazy">
-    </div>
+    <img class="cover" src="images/room-cover.jpg" alt="남겨진 방 표지, 햇살 드는 한옥 방과 찻잔 두 개" width="630" height="500" loading="lazy">
   </section>
 
   <section class="game flip sugar" id="sugar" aria-labelledby="h-sugar">
@@ -192,15 +188,33 @@
     <h2>같이 이야기해요</h2>
     <p>게임 소감, 방송과 기사, 협업 이야기 모두 반가워요. 편한 채널로 말을 걸어 주세요.</p>
   </div>
-  <ul>
-    <li><a href="https://www.instagram.com/jjiwoing/" target="_blank" rel="noopener"><b>Instagram</b><span>@jjiwoing</span></a></li>
-    <li><a href="https://x.com/jiwonkim43" target="_blank" rel="noopener"><b>X</b><span>@jiwonkim43</span></a></li>
-    <li><a href="https://www.threads.com/@jjiwoing" target="_blank" rel="noopener"><b>Threads</b><span>@jjiwoing</span></a></li>
-    <li><a href="https://kimjiwon43.itch.io/" target="_blank" rel="noopener"><b>itch.io</b><span>kimjiwon43</span></a></li>
-    <li><a href="https://github.com/kimjiwon43" target="_blank" rel="noopener"><b>GitHub</b><span>kimjiwon43</span></a></li>
-    <li><a href="https://www.youtube.com/results?search_query=%EC%B0%8C%EC%9B%8C%EC%9E%89" target="_blank" rel="noopener"><b>YouTube</b><span>찌워잉 검색</span></a></li>
-  </ul>
-  <p class="fine">© 2026 찌워잉. 남겨진 방의 3D 일부는 VARCO(varco.ai)로 만들었어요. 설탕성은 코드와 일부 그림에 AI 도구를 썼어요.</p>
+  <div class="sns-list">
+    <a class="sns" href="https://x.com/jiwonkim43" target="_blank" rel="noopener">
+      <span class="ico ico-x" aria-hidden="true">X</span>
+      <span class="who"><b>X</b><span>@jiwonkim43 · 개발 일지</span></span>
+      <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="sns" href="https://www.instagram.com/jjiwoing/" target="_blank" rel="noopener">
+      <span class="ico ico-ig" aria-hidden="true">◎</span>
+      <span class="who"><b>Instagram</b><span>@jjiwoing</span></span>
+      <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+    <a class="sns" href="https://www.threads.com/@jjiwoing" target="_blank" rel="noopener">
+      <span class="ico ico-th" aria-hidden="true">@</span>
+      <span class="who"><b>Threads</b><span>@jjiwoing</span></span>
+      <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+    <div class="sns">
+      <span class="ico ico-yt" aria-hidden="true">▶</span>
+      <span class="who"><b>YouTube</b><span>찌워잉 검색</span></span>
+    </div>
+    <a class="sns" href="https://kimjiwon43.itch.io/" target="_blank" rel="noopener">
+      <span class="ico ico-itch" aria-hidden="true">i</span>
+      <span class="who"><b>itch.io</b><span>kimjiwon43 · 게임 모아보기</span></span>
+      <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+  <p class="fine">© 2026 찌워잉. <a href="https://github.com/kimjiwon43" target="_blank" rel="noopener">GitHub</a><br>남겨진 방의 3D 일부는 VARCO(varco.ai)로 만들었어요. 설탕성은 코드와 일부 그림에 AI 도구를 썼어요.</p>
 </footer>
 
 <p id="toast" role="status"></p>
