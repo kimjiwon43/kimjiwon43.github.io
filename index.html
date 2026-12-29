@@ -225,9 +225,126 @@
     </a>
   </div>
   <p class="fine">© 2026 찌워잉. <a href="https://github.com/kimjiwon43" target="_blank" rel="noopener">GitHub</a><br>남겨진 방의 3D 일부는 VARCO(varco.ai)로 만들었어요. 설탕성은 코드와 일부 그림에 AI 도구를 썼어요.</p>
+<span style="display:block;margin-top:8px"><button id="hub-analytics-manage" type="button" aria-controls="hub-analytics-settings" aria-expanded="false" style="border:0;background:none;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:4px 0">방문 통계 설정 / Analytics choices</button></span>
 </footer>
 
 <p id="toast" role="status"></p>
 <script src="script.js"></script>
+
+<!-- Optional, consent-based Google Analytics for the game room only. -->
+<div id="hub-analytics-settings" hidden role="region" aria-label="방문 통계 설정" style="position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(92vw,430px);z-index:9998;border:1px solid #c5dbe2;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:14px 16px;background:#f8fcfe;color:#123746;font-size:13px;line-height:1.55">
+  <strong style="font-size:15px">게임방 방문 통계 · Analytics</strong>
+  <p style="margin:6px 0 10px">게임방을 개선하기 위해 동의하신 경우에만 Google Analytics로 방문, 유입 채널, 게임 링크 클릭, 브라우저·기기 정보를 측정합니다. 광고 개인화는 사용하지 않으며 이 사이트의 통계 쿠키를 사용합니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer" style="color:#075e79;text-decoration:underline">Google 개인정보 안내</a><br><span lang="en">Optional analytics to improve this site. No personalized ads. You can change your choice below anytime.</span></p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" id="hub-analytics-deny" style="flex:1;min-width:120px;padding:10px;border:1px solid #0b84a5;border-radius:8px;color:#123746;background:white;font:inherit;font-weight:700;cursor:pointer">거부 / Decline</button>
+    <button type="button" id="hub-analytics-grant" style="flex:1;min-width:120px;padding:10px;border:1px solid #0b84a5;border-radius:8px;color:white;background:#0b84a5;font:inherit;font-weight:700;cursor:pointer">동의 / Allow</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const id = 'G-YJ2WB3Q6NX', consentKey = 'jjiwoing_hub_analytics_consent_v1';
+  const panel = document.getElementById('hub-analytics-settings');
+  const manage = document.getElementById('hub-analytics-manage');
+  let choice = null, started = false;
+  try { choice = localStorage.getItem(consentKey); } catch (_) {}
+  const disabled = 'ga-disable-' + id;
+  // Only send campaign parameters that can be safely expressed as public slugs.
+  const locationForAnalytics = () => {
+    const u = new URL(location.href);
+    const clean = new URL('https://kimjiwon43.github.io/');
+    for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']) {
+      const value = u.searchParams.get(key);
+      if (value && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(value)) clean.searchParams.set(key, value);
+    }
+    return clean.href;
+  };
+  const referrerForAnalytics = () => {
+    try { const u = new URL(document.referrer); return /^(https?):$/.test(u.protocol) ? u.origin + '/' : ''; }
+    catch (_) { return ''; }
+  };
+  const denyAds = {ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied', analytics_storage:'denied'};
+  function start() {
+    if (choice !== 'granted' || started) return;
+    started = true;
+    window[disabled] = false;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function(){ window.dataLayer.push(arguments); };
+    window.gtag('consent','default',denyAds);
+    window.gtag('consent','update',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    window.gtag('js',new Date());
+    const options = {send_page_view:false, allow_google_signals:false, allow_ad_personalization_signals:false, page_location:locationForAnalytics(), page_referrer:referrerForAnalytics(), page_title:'찌워잉 게임방', cookie_flags:'SameSite=Lax;Secure'};
+    window.gtag('config',id,options);
+    window.gtag('event','page_view',{send_to:id,page_location:options.page_location,page_referrer:options.page_referrer,page_title:options.page_title,game_id:'hub'});
+    const tag = document.createElement('script');
+    tag.id = 'hub-ga-tag';
+    tag.async = true;
+    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.appendChild(tag);
+  }
+  function choose(next) {
+    const wasStarted = started;
+    choice = next;
+    try { localStorage.setItem(consentKey, next); } catch (_) {}
+    panel.hidden = true;
+    manage.setAttribute('aria-expanded','false');
+    if(next === 'granted') start();
+    else {
+      window[disabled] = true;
+      if(wasStarted) {
+        // Stop this page's analytics immediately and on future game-room visits.
+        location.reload();
+      }
+    }
+    manage.focus();
+  }
+  manage.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+    manage.setAttribute('aria-expanded', String(!panel.hidden));
+    if(!panel.hidden) document.getElementById('hub-analytics-deny').focus();
+  });
+  document.getElementById('hub-analytics-grant').addEventListener('click', () => choose('granted'));
+  document.getElementById('hub-analytics-deny').addEventListener('click', () => choose('denied'));
+  if(choice === 'granted') start();
+  else {
+    window[disabled] = true;
+    panel.hidden = choice === 'denied';
+    manage.setAttribute('aria-expanded',String(!panel.hidden));
+  }
+  const games = {sanhaeng2:'sanhaeng2', room:'namgyeojin-bang', sugar:'sugar-castle', park:'stack-park', sanhaeng:'sanhaeng'};
+  function trackLink(event) {
+    if (!started || choice !== 'granted' || typeof window.gtag !== 'function') return;
+    if (event.type === 'auxclick' && event.button !== 1) return;
+    const a = event.target.closest && event.target.closest('a[href]');
+    if (!a) return;
+    const hero = a.closest('.hero .actions');
+    const game = a.closest('section.game');
+    const shelf = a.closest('.shelf');
+    let gameId, destination, placement, eventName;
+    if (shelf) {
+      const section = a.getAttribute('href') || '';
+      gameId = games[section.slice(1)];
+      if (!gameId) return;
+      destination = 'game_details'; placement = 'shelf'; eventName = 'hub_game_card_select';
+    } else {
+      if (!a.closest('.actions')) return;
+      gameId = hero ? 'sanhaeng2' : (game && games[game.id]);
+      if (!gameId) return;
+      let u;
+      try { u = new URL(a.href); } catch (_) { return; }
+      if (u.hostname === 'kimjiwon43.github.io') destination = 'web';
+      else if (u.hostname === 'kimjiwon43.itch.io') destination = 'itchio';
+      else if (u.hostname === 'apps.microsoft.com') destination = 'microsoft_store';
+      else return;
+      placement = hero ? 'hero' : 'game_detail'; eventName = 'hub_game_link_click';
+    }
+    window.gtag('event', eventName, {send_to:id, game_id:gameId, hub_destination:destination, hub_placement:placement, page_location:locationForAnalytics()});
+  }
+  document.addEventListener('click',trackLink,true);
+  document.addEventListener('auxclick',trackLink,true);
+})();
+
+</script>
 </body>
 </html>
