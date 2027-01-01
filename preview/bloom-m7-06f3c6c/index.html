@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1c24">
+<title>Bloom Before Dark — Ten-second garden</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08161e;color:#f6edcd;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:manipulation}
+#wrap{position:absolute;width:720px;height:1280px;left:50%;top:50%;transform-origin:center;overflow:hidden;background:radial-gradient(ellipse at 50% 15%,#294b46 0,#132c32 44%,#08161f 85%);isolation:isolate}
+#wrap:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.25;background-image:radial-gradient(circle at 5px 5px,#c8daba 1px,transparent 1px);background-size:36px 36px;mask-image:linear-gradient(to bottom,#000,transparent 80%)}
+canvas#dust{position:absolute;inset:0;pointer-events:none;z-index:1}
+.screen{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;padding:36px 36px 30px;overflow:hidden}.screen.on{display:flex}
+.eyebrow{font-size:18px;letter-spacing:5px;color:#a6c6a6;font-weight:700;text-transform:uppercase}
+h1,h2,p{margin:0}h1{font-family:Georgia,serif;font-weight:500;font-size:83px;line-height:.93;letter-spacing:-3px;text-align:center;text-shadow:0 6px 40px #061a13}h1 i{font-weight:400;color:#edca80}
+.titleLead{font-size:24px;line-height:1.45;text-align:center;color:#b9ced0;max-width:575px;margin-top:24px}.button{border:none;border-radius:24px;background:linear-gradient(110deg,#f3d48d,#ecc47b);color:#17302d;font-weight:800;font-size:29px;width:100%;max-width:530px;padding:24px 14px;box-shadow:0 7px 0 #9b7e49,0 12px 32px #07181c81;cursor:pointer;transition:transform .1s;letter-spacing:.4px}.button:active{transform:translateY(5px);box-shadow:0 2px 0 #9b7e49}.button:focus-visible,.icon:focus-visible,.tile:focus-visible{outline:4px solid #fff}.button.alt{background:#18383d;color:#d6e8cf;border:2px solid #52766c;box-shadow:none;font-size:23px;padding:19px}.row{display:flex;align-items:center;gap:14px}.small{font-size:19px;color:#a4bcb7;line-height:1.4;text-align:center}.titleArt{width:644px;height:505px;margin:0 auto 3px;filter:drop-shadow(0 18px 18px #05181e);flex-shrink:0}.titleControls{width:100%;display:flex;align-items:center;flex-direction:column;gap:24px;margin-top:26px}.soundLabel{margin-left:10px;white-space:nowrap}
+#title .eyebrow{margin-top:24px;margin-bottom:14px}.footerBrand{margin-top:auto;color:#729b8e;font-size:16px;letter-spacing:2px;text-align:center}
+#play{padding:28px 32px 26px}.topbar{width:100%;display:flex;align-items:center;justify-content:space-between;height:68px;position:relative;z-index:2}.badge{color:#a2c2b4;font-size:18px;letter-spacing:2px;font-weight:800;text-transform:uppercase}.icon{height:62px;width:62px;display:grid;place-items:center;border-radius:20px;border:1px solid #54736c;background:#18363d;color:#e6e9d2;font-size:28px;cursor:pointer}.header{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:15px}.header h2{font-family:Georgia,serif;font-size:48px;line-height:1;color:#fff0c6;font-weight:400}.hearts{font-size:32px;letter-spacing:5px;color:#f5be91;text-shadow:0 0 12px #f5be9144}.score{font-size:19px;letter-spacing:.2px;text-align:right;color:#afc9b8;margin-top:8px}
+.clockBox{width:100%;margin-top:32px;border:1px solid #496b63;border-radius:26px;padding:20px 24px 18px;background:linear-gradient(120deg,#17343b,#102830);position:relative;box-shadow:0 16px 30px #06191e44}.clockLine{display:flex;align-items:center;justify-content:space-between}.clockLine span:first-child{font-size:18px;font-weight:800;letter-spacing:2px;color:#a8c4b8}.clockLine b{font-size:44px;font-variant-numeric:tabular-nums;font-weight:800;line-height:1;color:#f2d395}.clockLine b.danger{color:#ff9c8b}.clockTrack{height:14px;border-radius:10px;overflow:hidden;background:#081d28;margin-top:13px}.clockFill{height:100%;width:100%;border-radius:10px;background:linear-gradient(90deg,#a2d39f,#f3d68f);box-shadow:0 0 14px #f3d68f55;transform-origin:left;transition:background .15s}.clockFill.danger{background:linear-gradient(90deg,#f87c75,#ffaa8d)}.stageDesc{font-size:22px;color:#b7cebc;text-align:center;margin-top:24px;line-height:1.25;min-height:54px}.field{width:644px;height:700px;position:relative;margin-top:9px;flex-shrink:0}.fieldFrame{position:absolute;left:42px;top:40px;right:42px;bottom:110px;box-shadow:0 24px 50px #001215a8,0 0 40px #082724 inset;border:1px solid #476555;border-radius:32px;background:radial-gradient(ellipse,#26564e22,#0c252c);overflow:hidden}.fieldFrame:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,#c5d7a821 1px,transparent 1px);background-size:16px 21px}
+.board{position:absolute;left:57px;top:55px;width:530px;height:530px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:7px;padding:0;z-index:2}.tile{position:relative;width:100%;height:100%;padding:0;display:block;overflow:visible;cursor:pointer;border:1px solid #41625a;border-radius:20px;background:linear-gradient(155deg,#28504b,#183b3c);box-shadow:0 4px 0 #0d252a;transition:border-color .12s,background .12s,transform .1s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.tile:active{transform:scale(.93)}.tile svg{width:100%;height:100%;overflow:visible;pointer-events:none}.tile.active{background:linear-gradient(155deg,#42644f,#294c45);border-color:#b6d78b;box-shadow:0 3px 0 #17312a,0 0 13px #bede8044}.tile .stem{stroke:#729487;stroke-width:11;stroke-linecap:round;fill:none;opacity:.9}.tile .stemCore{stroke:#284e49;stroke-width:4;stroke-linecap:round;fill:none}.tile.active .stem{stroke:#f3d789;stroke-width:13;opacity:1;filter:drop-shadow(0 0 5px #f8d283b3)}.tile.active .stemCore{stroke:#fff5be;stroke-width:3}.tile .bud{fill:#a0b89a;opacity:.4}.tile.active .bud{fill:#fff1a1;opacity:1}.tile .pollen{fill:#bad3a9;opacity:.12}.tile.active .pollen{fill:#f5d896;opacity:.6}.tile svg .turn{transform-origin:50px 50px}.portal{position:absolute;z-index:3;width:50px;height:75px;display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none}.portal.left{left:0}.portal.right{right:0}.portal .line{width:52px;height:12px;background:#658773;border-radius:6px;position:absolute;top:32px;opacity:.65}.portal.left .line{left:27px;background:#ffdfa0;box-shadow:0 0 15px #f6d28b;opacity:1}.portal.right .line{right:27px}.portal .orb{position:relative;width:34px;height:34px;border-radius:50%;background:#223e3a;border:3px solid #88a68a;box-shadow:0 0 0 5px #16312e;z-index:2;display:grid;place-items:center;font-size:21px}.portal.left .orb{border-color:#ffdfa0;background:#f5cd86;box-shadow:0 0 20px #f6d28b;color:#3b5738}.portal.right.lit .orb{background:#ffd98d;border-color:#fff2b4;box-shadow:0 0 30px #f6d28b;color:#41623f}.portal.right.lit .line{background:#ffd98d;box-shadow:0 0 12px #f6d28b;opacity:1}
+.gardenLabel{position:absolute;bottom:60px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:14px;color:#8faa9c;font-size:18px;letter-spacing:1.2px}.key{display:inline-flex;align-items:center;gap:7px}.dot{width:12px;height:12px;border-radius:50%;background:#f4d78e;box-shadow:0 0 12px #f4d78e80}.dot.dim{background:#45675f;box-shadow:none}.stageHint{width:100%;font-size:21px;line-height:1.45;text-align:center;background:#102932aa;border:1px solid #31564f;border-radius:18px;padding:18px;color:#bad4be;margin-top:-49px;min-height:68px}.progress{display:flex;width:100%;gap:9px;margin-top:30px}.progress span{height:9px;border-radius:8px;flex:1;background:#2b4c4a}.progress span.past{background:#e9c77a;box-shadow:0 0 10px #e9c77a77}.progress span.now{background:#82c39f;box-shadow:0 0 10px #82c39f55}
+.overlay{position:absolute;inset:0;z-index:5;display:none;padding:42px;background:#091922b9;backdrop-filter:blur(8px);align-items:center;justify-content:center}.overlay.on{display:flex}.dialog{background:linear-gradient(145deg,#254a44,#112e37);border:2px solid #6f9c84;border-radius:34px;box-shadow:0 24px 80px #0009;width:100%;padding:41px 32px;text-align:center}.dialog h2{font-family:Georgia,serif;font-size:49px;font-weight:400;color:#ffdb92;line-height:1.1}.dialog p{color:#c0d8cd;font-size:24px;line-height:1.5;margin:20px auto 27px;max-width:470px}.dialog .button{margin-top:16px}.dialog .stamp{font-size:56px;margin-bottom:16px;display:block}.resultStats{display:flex;gap:15px;margin:30px 0;justify-content:center}.resultStats div{flex:1;border-radius:18px;padding:16px;background:#102931;border:1px solid #355a53}.resultStats b{font-size:38px;display:block;color:#f4d58c}.resultStats small{font-size:17px;color:#a4c6b4}
+#help{padding:38px;gap:20px}.helpTitle{font-family:Georgia,serif;font-size:57px;text-align:center;font-weight:400;color:#f5dba2;margin-top:30px}.helpCard{border-radius:22px;padding:22px 24px;background:#18363b;border:1px solid #41675b;width:100%;display:flex;gap:20px;align-items:center}.helpCard .demo{width:89px;height:89px;border-radius:18px;display:grid;place-items:center;background:#2b504b;border:1px solid #759283;font-size:44px;flex-shrink:0;color:#fad797}.helpCard b{font-size:26px;font-weight:700;display:block;margin-bottom:7px}.helpCard p{color:#b9d2c2;font-size:20px;line-height:1.35}.helpBottom{margin-top:auto;width:100%;display:flex;align-items:center;flex-direction:column;gap:20px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#title .titleArt{height:380px}
+#title .titleControls{gap:14px;margin-top:18px}
+#title .pair{display:flex;align-items:center;gap:14px;width:530px}
+#title .pair button{flex:1;max-width:none}
+#title .pair .icon{flex:0 0 80px}
+#title .button{padding:12px 8px;font-size:29px;line-height:1.2}
+#title .button,#title .icon{min-height:var(--tap,84px)}
+#title .pair .icon{flex-basis:var(--tap,84px)}
+#title .titleControls{gap:16px}
+#title .titleLead{font-size:27px}
+#title{padding-top:max(36px,var(--safe-top));padding-bottom:max(30px,var(--safe-bottom))}
+#title .titleArt{flex-shrink:1;min-height:220px}
+#title .titleControls,.footerBrand{flex-shrink:0}
+:root{--top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px)}
+#title .titleLead{margin:4px 0}
+#wrap [hidden]{display:none!important}
+.dialog h2{line-height:1.25;font-size:43px}
+.dialog p{word-break:keep-all;white-space:pre-line;font-size:26px}
+.pref{display:flex;gap:14px;align-items:center;justify-content:center;min-height:64px;font-size:24px;color:#f2e5b7}
+.pref input{width:30px;height:30px;accent-color:#97d7a1}
+.tile.guide{outline:5px solid #ffde92;outline-offset:-3px;box-shadow:0 0 20px #ffc559}
+#lesson{margin-top:10px;display:flex;align-items:center;gap:16px}
+#lesson button{width:auto;font-size:23px;padding:12px 20px}
+#planter{width:235px;height:202px;display:block;margin:6px auto}
+#title #communal{color:#ffe29a;border-color:#987d4e}
+#grove{font-size:26px;line-height:1.5;color:#f5dfa2}
+#grove small{color:#adcac2}
+#plots{width:476px;margin:22px auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#091e26;padding:12px;border-radius:28px}
+#plots button{position:relative;aspect-ratio:1;background:#12333a;color:#597880;border:2px solid #22474a;border-radius:18px;font:46px system-ui;padding:0;cursor:pointer}
+#plots .openPlot{color:#ffdd87;border-color:#d2ab64;text-shadow:0 0 14px #ffbb52;box-shadow:inset 0 0 25px #eda94129}
+#plots .grown{background:#214440}
+#plots i{position:absolute;top:calc(50% - 4px);left:50%;height:8px;width:65%;transform-origin:left center;background:#ffe69a;box-shadow:0 0 15px 4px #ffb941;z-index:1;pointer-events:none}
+#plots span{position:absolute;inset:0;display:grid;place-items:center;color:#fff1bc;font-size:69px;filter:drop-shadow(0 0 10px #ffb742);z-index:2}
+#plots svg{width:80%}
+#growth{margin:0 0 30px;padding:21px 24px;border:2px solid #52766c;background:#102e32;border-radius:20px;text-align:left;color:#d1e8ce;font-size:25px}
+#growth span{float:right;color:#ffdb92;font-variant-numeric:tabular-nums}
+#growth div{display:flex;gap:8px;margin-top:16px}
+#growth i{flex:1;height:12px;background:#355659;border-radius:9px}
+#growth .lit{background:#f5d68f;box-shadow:0 0 9px #ecbf6740}
+#gardenArt{display:block;margin:auto;width:245px}
+#smallPot{position:absolute;right:65px;top:498px;width:110px;pointer-events:none}
+#hearts{font-size:29px}
+#hint{font-size:23px;word-break:keep-all}
+#play.focusBoard .clockBox,#play.focusBoard .footerBrand,#play.focusBoard #progress,#play.focusBoard .gardenLabel{display:none}
+#play.focusBoard .stageDesc{font-size:32px;font-weight:700;color:#ffe2a1;min-height:48px}
+#play.focusBoard .stageHint{font-size:28px;color:#fff1c4;margin-top:-77px;padding:16px 8px}
+#play.focusBoard .field{margin-top:0}
+#play.focusBoard .header{margin-top:24px}
+#lesson,#finish{width:100%;display:flex;gap:14px;justify-content:center;margin-top:22px}
+#lesson button,#finish button{flex:1;min-height:88px;font-size:29px;padding:14px 8px}
+#play.training .tile:not(.active):not(.guide){opacity:.44}
+#play .tile.guide{background:#477466;outline:6px solid #ffe194}
+#play .tile.guide:after{content:'↻';position:absolute;right:-9px;top:-10px;border-radius:50%;background:#ffdf8c;color:#173532;font:bold 33px/43px system-ui;width:43px;pointer-events:none}
+#play.finished #hint{font-size:25px;white-space:pre-line;word-break:keep-all}
+#play.finished #hint strong{display:block;color:#f4cf84;font-size:24px;margin-top:6px}
+#play.finished #hint .track{display:flex;gap:7px;margin:13px auto 2px;width:80%}
+#play.finished .track i{height:8px;border-radius:6px;flex:1;background:#355659}
+#play.finished .track i.lit{background:#ffe6a1;box-shadow:0 0 8px #ffc05266}
+#play.focusBoard #board{touch-action:manipulation}
+#play.finished #board{pointer-events:none}
+#play.normal .clockBox,#play:not(.normal) #assistBar,#play.finished #assistBar{display:none}
+#assistBar{display:flex;width:100%;align-items:center;gap:12px;margin-top:25px}
+#assistBar .button{width:auto;min-height:86px;padding:14px 22px;font-size:27px}
+#assistBar small{margin-right:auto;font-size:24px;color:#b6d8c2}
+#assist[aria-pressed=true]{color:#17302d;background:#ffe092;box-shadow:0 0 20px #f8bd5555}
+#play.normal:not(.finished) #hint{font-size:26px;color:#ffe7ae}
+</style></head>
+<body><main id="wrap" aria-label="Bloom Before Dark game"><canvas id="dust" width="720" height="1280"></canvas>
+<section id="title" class="screen on" aria-label="Title screen">
+<div class="eyebrow">별빛을 잇는 작은 정원</div>
+<h1>Bloom<br><i>Before Dark</i></h1>
+<svg class="titleArt" viewBox="0 0 644 505" aria-hidden="true">
+<defs>
+<radialGradient id="moon"><stop stop-color="#fff6cb"/><stop offset=".65" stop-color="#f2d292"/><stop offset="1" stop-color="#a2b5a1"/></radialGradient>
+<linearGradient id="hill" x2="0" y2="1"><stop stop-color="#355c51"/><stop offset="1" stop-color="#193631"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#f3d88f" stop-opacity=".9"/><stop offset=".5" stop-color="#e6c875" stop-opacity=".25"/><stop offset="1" stop-color="#e6c875" stop-opacity="0"/></radialGradient>
+<linearGradient id="glass" x2="0" y2="1"><stop stop-color="#f8e1a3"/><stop offset="1" stop-color="#d59e5a"/></linearGradient>
+</defs>
+<circle cx="322" cy="240" r="206" fill="#1b3d3d" stroke="#5d8b73" stroke-width="2"/>
+<circle cx="322" cy="240" r="185" fill="#1e4344" opacity=".8" stroke="#789a80" stroke-dasharray="2 9"/>
+<circle cx="322" cy="179" r="104" fill="url(#glow)"/><circle cx="322" cy="179" r="65" fill="url(#moon)"/>
+<path d="M137 244Q218 174 276 258T439 239Q490 199 508 240V360H137Z" fill="#315c50"/><path d="M116 280Q205 193 274 282T441 272Q500 240 532 282V406H116Z" fill="url(#hill)"/>
+<path d="M123 331Q220 272 312 331T524 330V440H123Z" fill="#153a35"/>
+<path d="M126 406 C210 393 220 355 300 389S410 422 524 373" fill="none" stroke="#e7cb86" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 16" opacity=".8"/>
+<ellipse cx="321" cy="399" rx="184" ry="38" fill="#0e2728"/>
+<path d="M321 287v-49c-41-35-80-10-78 25 0 21 20 35 42 40 3 21 23 31 36 31 14 0 33-10 35-31 23-5 42-19 42-40 2-35-37-60-77-25v49" fill="#375b48" stroke="#9cbc88" stroke-width="3"/>
+<circle cx="321" cy="289" r="125" fill="url(#glow)"/>
+<path d="M278 321l19-70h48l19 70-25 31h-36Z" stroke="#715d49" stroke-width="6" fill="url(#glass)" />
+<path d="M321 256v90M297 282h48M287 316h68" fill="none" stroke="#796343" stroke-width="4"/>
+<path d="M310 248q11-29 23 0" fill="none" stroke="#f3d99b" stroke-width="6"/>
+<path d="M321 354v43" stroke="#e0cb8c" stroke-width="8" stroke-linecap="round"/>
+<g fill="none" stroke="#6b9874" stroke-width="5" stroke-linecap="round">
+<path d="M126 434Q173 358 147 274Q133 229 97 216"/><path d="M513 436q-46-91-11-161 16-37 49-60"/>
+<path d="M191 441Q176 374 215 346M448 441q22-68-11-92"/>
+</g>
+<g fill="#80ac82" stroke="#31594c" stroke-width="2">
+<path d="M134 286q-64-8-65-47 51 2 65 47M145 317q70-37 61-68-55 3-61 68M148 354q-66-17-74-49 59-3 74 49M137 393q52-5 69-39-39-12-69 39M510 288q65-8 66-50-54 3-66 50M500 317q-67-38-61-69 56 7 61 69M499 354q66-15 74-48-58-7-74 48M512 393q-53-5-69-39 42-9 69 39"/>
+</g>
+<g fill="#f4d58c"><circle cx="98" cy="216" r="10"/><circle cx="548" cy="216" r="10"/><circle cx="215" cy="347" r="8"/><circle cx="437" cy="349" r="8"/><circle cx="203" cy="121" r="4"/><circle cx="456" cy="109" r="5"/><circle cx="420" cy="200" r="3"/><circle cx="222" cy="189" r="4"/></g>
+<g fill="#f6d789"><path d="M75 139l4-14 4 14 14 4-14 4-4 14-4-14-14-4z"/><path d="M560 159l3-10 3 10 10 3-10 3-3 10-3-10-10-3z"/></g>
+<path d="M235 458h174" stroke="#6b8f73" stroke-width="2" stroke-linecap="round"/><circle cx="322" cy="458" r="5" fill="#f3d795"/>
+</svg>
+<p class="titleLead">뿌리를 돌려 랜턴의 빛을 모든 꽃에 전해주세요.</p>
+<div class="titleControls"><button class="button" id="resume" hidden>이어하기</button>
+<button class="button" id="start">일반 정원 · 시간 무제한</button>
+<div class="pair"><button class="button alt" id="challenge">10초 도전</button><button class="button alt" id="room">나의 정원</button></div>
+<button class="button alt" id="communal"></button><div class="pair"><button class="button alt" id="how">게임 방법</button><button class="icon" id="titleSound" aria-label="소리">♪</button></div></div>
+<div class="footerBrand">AN ORIGINAL GAME BY SANHAENG STUDIO · SLAPJAM #4</div>
+</section>
+<section id="help" class="screen" aria-label="How to play"><div class="eyebrow">Field guide</div><h2 class="helpTitle">Follow the light</h2>
+<div class="helpCard"><div class="demo">↻</div><div><b>Tap to turn</b><p>Tap any tile to rotate its roots clockwise. The first turn starts the ten-second clock.</p></div></div>
+<div class="helpCard"><div class="demo">✴</div><div><b>Make a living path</b><p>Join glowing roots from the lantern on the left to every flower on the right. Open branches glow only when connected.</p></div></div>
+<div class="helpCard"><div class="demo">10</div><div><b>Ten seconds. One garden.</b><p>Inspect the field before your first turn. Light every flower in time. Later gardens have two flowers.</p></div></div>
+<div class="helpCard"><div class="demo">♡</div><div><b>Three chances</b><p>Each dark garden costs one heart. Bloom all eight gardens to welcome the dawn. A faster bloom earns more pollen.</p></div></div>
+<div class="helpBottom"><button class="button" id="helpStart">START GARDEN 1</button><button class="button alt" id="helpBack">BACK TO TITLE</button><p class="small">Touch or mouse · keyboard Tab and Enter also work. No sign-in, ads or tracking.</p></div></section>
+<section id="play" class="screen" aria-label="Garden puzzle">
+<div class="topbar"><button class="icon" id="home" aria-label="Return to title">⌂</button><span class="badge">Bloom Before Dark</span><button class="icon" id="sound" aria-label="Toggle sound">♪</button></div>
+<div class="header"><div><div id="gardenNo" class="badge">GARDEN 01 / 08</div><h2 id="gardenName">First Light</h2></div><div><div id="hearts" class="hearts" aria-label="Three hearts">♥♥♥</div><div id="scoreLabel" class="score">0 pollen</div></div></div>
+<div id="assistBar"><small>시간 무제한</small><button id="restartBoard" class="button alt">이 판 다시</button><button id="assist" class="button alt" aria-pressed="false">도움받기</button></div>
+<div class="clockBox"><div class="clockLine"><span id="clockState">첫 탭부터 10초</span><b id="time">10.0</b></div><div class="clockTrack"><div class="clockFill" id="timeFill"></div></div></div>
+<p class="stageDesc" id="desc">Connect the lantern to the flower.</p>
+<div class="field"><div class="fieldFrame"></div><div id="board" class="board" role="group" aria-label="Five by five rotatable root tiles"></div><div id="portals"></div><div class="gardenLabel"><span class="key"><i class="dot"></i> 빛나는 뿌리</span><span class="key"><i class="dot dim"></i> 잠든 뿌리</span></div></div>
+<p class="stageHint" id="hint">길을 살펴보세요. 첫 탭부터 10초가 흘러요.</p><div id="progress" class="progress" aria-label="Eight gardens"></div>
+<div id="lesson" hidden><button class="button alt" id="skipLesson">연습 건너뛰기</button></div><div id="finish" hidden><button class="button" id="nextStage">다음 판</button><button class="button alt" id="otherStage"></button></div><div class="footerBrand">탭 한 번에 시계 방향 90° · 모든 꽃을 밝혀요</div>
+</section>
+<div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="dialog"><span id="stamp" class="stamp">✿</span><h2 id="modalTitle"></h2><p id="modalText"></p><section id="grove" hidden><strong id="supply"></strong><div id="plots"></div><div id="plantHint" role="status"></div><small>꽃 15송이 · 다음 확장 목표는 달빛 화단</small></section><div id="growth" hidden><strong></strong><span></span><div aria-hidden="true"></div></div><div id="resultStats" class="resultStats" hidden></div><div id="gardenArt" hidden></div><label class="pref" id="storyPref" hidden><input type="checkbox" id="noStory">다음부터 보지 않기</label><button id="modalPrimary" class="button"></button><button id="modalSecondary" class="button alt"></button></div></div>
+</main>
+<script>
+'use strict';
+/* Original garden puzzle, built for Slapjam #4, 30 Dec 2026 KST.
+ * All game art and mechanics are self-contained SVG/CSS/JS. No external requests.
+ */
+const N=5, U=1,R=2,D=4,L=8;
+const dirs=[[-1,0,U,D],[0,1,R,L],[1,0,D,U],[0,-1,L,R]];
+const stages=[
+ {name:'First Light',source:2,goals:[2],paths:[[[2,0],[2,1],[2,2],[2,3],[2,4]]],scramble:[[2,1,1],[2,3,1]],line:'A straight root. Turn the two sleeping tiles.'},
+ {name:'Twisting Fern',source:1,goals:[1],paths:[[[1,0],[1,1],[2,1],[2,2],[2,3],[1,3],[1,4]]],scramble:[[1,1,3],[2,1,3],[2,3,2]],line:'Follow the bend; the light needs a continuous root.'},
+ {name:'Moonlit Moss',source:3,goals:[0],paths:[[[3,0],[3,1],[2,1],[2,2],[1,2],[0,2],[0,3],[0,4]]],scramble:[[3,1,3],[2,1,2],[2,2,3],[0,2,3]],line:'The path climbs toward the moonflower.'},
+ {name:'Wild Orchard',source:1,goals:[4],paths:[[[1,0],[1,1],[0,1],[0,2],[0,3],[1,3],[2,3],[2,2],[3,2],[4,2],[4,3],[4,4]]],scramble:[[1,1,3],[0,1,3],[0,3,2],[2,3,3],[2,2,3]],line:'Turn the corners. The orchard is waking.'},
+ {name:'Twin Blossoms',source:2,goals:[1,3],paths:[[[2,0],[2,1],[2,2],[2,3],[1,3],[1,4]],[[2,2],[3,2],[3,3],[3,4]]],scramble:[[2,1,1],[2,2,2],[2,3,3],[3,2,3],[3,3,1]],line:'Two flowers now. A branching root carries light both ways.'},
+ {name:'Glass Meadow',source:0,goals:[1,4],paths:[[[0,0],[0,1],[1,1],[2,1],[2,2],[2,3],[1,3],[1,4]],[[2,2],[3,2],[4,2],[4,3],[4,4]]],scramble:[[0,1,2],[1,1,1],[2,1,3],[2,2,2],[2,3,3],[4,2,3]],line:'A longer stem feeds two quiet flowers.'},
+ {name:'Silver Canopy',source:4,goals:[0,2],paths:[[[4,0],[4,1],[3,1],[2,1],[1,1],[1,2],[0,2],[0,3],[0,4]],[[2,1],[2,2],[2,3],[2,4]]],scramble:[[4,1,2],[3,1,3],[2,1,2],[1,1,2],[1,2,3],[0,2,3],[2,3,1]],line:'Light winds up the canopy. Every turn matters.'},
+ {name:'The Last Dawn',source:2,goals:[0,4],paths:[[[2,0],[2,1],[1,1],[1,2],[0,2],[0,3],[0,4]],[[2,1],[3,1],[3,2],[3,3],[4,3],[4,4]]],scramble:[[2,1,2],[1,1,2],[1,2,3],[0,2,2],[3,1,3],[3,3,2],[4,3,3]],line:'The final lantern must reach the two farthest flowers.'}
+];
+const rot=m=>((m<<1)&15)|(m>>3);
+const rotateN=(m,k)=>{for(let i=0;i<k;i++)m=rot(m);return m};
+function makeSolution(s){let a=Array(25).fill(0);for(const p of s.paths)for(let k=1;k<p.length;k++){const [r,c]=p[k-1],[rr,cc]=p[k];const d=dirs.find(x=>x[0]===rr-r&&x[1]===cc-c);if(!d)throw Error('bad path');a[r*N+c]|=d[2];a[rr*N+cc]|=d[3]}a[s.source*N]|=L;for(const row of s.goals)a[row*N+4]|=R;return a}
+function build(s,idx){const a=makeSolution(s);const fill=[3,6,12,9,5,10,1,2,4,8,7,14,13,11];for(let i=0;i<a.length;i++)if(a[i]===0)a[i]=fill[(i*11+idx*7+Math.floor(i/5))%fill.length];for(const [r,c,k] of s.scramble){a[r*N+c]=rotateN(a[r*N+c],k)}return a}
+function network(a,s){const lit=new Set(),depth=[];const src=s.source*N;if(a[src]&L){lit.add(src);depth[src]=0;const q=[src];while(q.length){const i=q.shift(),r=Math.floor(i/5),c=i%5;for(const [dr,dc,b,rev] of dirs){const rr=r+dr,cc=c+dc;if(!(a[i]&b)||rr<0||rr>=N||cc<0||cc>=N)continue;const j=rr*N+cc;if((a[j]&rev)&&!lit.has(j)){lit.add(j);depth[j]=depth[i]+1;q.push(j)}}}}const flowers=s.goals.map(row=>lit.has(row*N+4)&&!!(a[row*N+4]&R));return {lit,flowers,depth,win:flowers.every(Boolean)}}
+const q=id=>document.getElementById(id);
+let state={stage:0,hearts:3,score:0,turns:0,status:'title',remaining:10000,deadline:0,tiles:[],lastTick:-1,started:0,best:0,sound:true,af:0,token:0};
+try{state.best=Number(localStorage.getItem('bloomBeforeDarkBest'))||0;state.sound=localStorage.getItem('bloomBeforeDarkMute')!=='1'}catch(e){}
+let audioCtx;
+function sfx(kind){if(!state.sound)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});const g=audioCtx.createGain(),o=audioCtx.createOscillator(),t=audioCtx.currentTime;const settings={tap:[385,165,.06,'sine'],win:[620,930,.25,'sine'],lose:[150,70,.24,'triangle'],tick:[180,90,.05,'sine']}[kind];if(!settings)return;o.type=settings[3];o.frequency.setValueAtTime(settings[0],t);o.frequency.exponentialRampToValueAtTime(settings[1],t+settings[2]);g.gain.setValueAtTime(0.001,t);g.gain.exponentialRampToValueAtTime(kind==='tap'?.035:.07,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+settings[2]);o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+settings[2]+.02)}catch(e){}}
+function updateSound(){for(const id of ['sound','titleSound']){let b=q(id);b.innerText=state.sound?'♪':'×';b.setAttribute('aria-pressed',String(state.sound));b.setAttribute('aria-label',state.sound?'Mute sound effects':'Enable sound effects')}}
+function toggleSound(){state.sound=!state.sound;try{localStorage.setItem('bloomBeforeDarkMute',state.sound?'0':'1')}catch(e){}updateSound();if(state.sound)sfx('tap')}
+q('sound').onclick=q('titleSound').onclick=toggleSound;
+function screen(id){for(const el of document.querySelectorAll('.screen'))el.classList.toggle('on',el.id===id);q('overlay').classList.remove('on');document.title=id==='play'?'Bloom Before Dark — '+stages[state.stage].name:'Bloom Before Dark — Ten-second garden'}
+function stopClock(){cancelAnimationFrame(state.af);state.af=0;state.token++}
+function resetRun(){stopClock();state.stage=0;state.hearts=3;state.score=0;state.turns=0;loadStage()}
+function title(){clearFocus();calm=false;paintTitle();stopClock();state.status='title';screen('title')}
+q('challenge').onclick=q('helpStart').onclick=()=>{calm=false;resetRun()};
+q('how').onclick=()=>screen('help');q('helpBack').onclick=title;
+q('home').onclick=()=>{if(practice){leavePractice();return}if(calm){saveBoard();stopTime();title();return}if(state.status==='running'||state.status==='ready'){pauseDialog(true)}else title()};
+function renderTimer(){const ms=Math.max(0,state.remaining);q('time').textContent=(Math.ceil(ms/100)/10).toFixed(1);q('timeFill').style.transform='scaleX('+ms/10000+')';q('timeFill').classList.toggle('danger',ms<3000);q('time').classList.toggle('danger',ms<3000)}
+function loadStage(){clearFocus();q('lesson').hidden=true;q('time').textContent='10.0';stopClock();const s=stages[state.stage];state.tiles=build(s,state.stage);state.status='ready';state.remaining=10000;state.lastTick=-1;state.turns=0;q('gardenNo').textContent='GARDEN '+String(state.stage+1).padStart(2,'0')+' / 08';q('gardenName').textContent=gardenNames[state.stage];q('hearts').textContent='♥'.repeat(state.hearts)+'♡'.repeat(3-state.hearts);q('scoreLabel').textContent=state.score+' 꽃가루';q('clockState').textContent='첫 탭부터 10초';q('desc').textContent='랜턴에서 꽃 '+s.goals.length+'송이까지 빛을 이어요.';q('hint').textContent='길을 살펴보세요. 첫 탭부터 10초가 흘러요.';q('progress').replaceChildren(...stages.map((_,i)=>{const e=document.createElement('span');e.className=i<state.stage?'past':i===state.stage?'now':'';return e}));q('board').replaceChildren(...state.tiles.map((m,i)=>{const b=document.createElement('button');b.className='tile';b.type='button';b.dataset.index=i;b.onclick=()=>turn(i);return b}));screen('play');render();renderTimer()}
+function svg(m,active){const endpoints={1:'M50 50V-5',2:'M50 50H105',4:'M50 50V105',8:'M50 50H-5'};const p=[1,2,4,8].filter(b=>m&b).map(b=>endpoints[b]).join(' ');return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="pollen" cx="17" cy="19" r="2.2"/><circle class="pollen" cx="82" cy="81" r="2.2"/><circle class="pollen" cx="76" cy="18" r="1.5"/><path class="stem" d="'+p+'"/><path class="stemCore" d="'+p+'"/><circle class="bud" cx="50" cy="50" r="9"/><circle fill="'+(active?'#fff5c6':'#45685c')+'" cx="50" cy="50" r="4"/></svg>'}
+function names(m){return ['up','right','down','left'].filter((_,i)=>m&(1<<i)).join(', ')}
+function render(){const s=stages[state.stage],n=network(state.tiles,s);const btns=q('board').children;for(let i=0;i<25;i++){const b=btns[i],m=state.tiles[i],a=n.lit.has(i);if(b.dataset.mask!==String(m)||b.dataset.lit!==String(a)){b.dataset.mask=m;b.dataset.lit=a;b.classList.toggle('active',a);b.innerHTML=svg(m,a);b.setAttribute('aria-label','Row '+(Math.floor(i/5)+1)+', column '+(i%5+1)+': '+names(m)+(a?', glowing':''))}}const y=row=>55+row*(530+7)/5+((530-28)/5)/2-37;let html='<div class="portal left" style="top:'+y(s.source)+'px" aria-label="Source lantern"><i class="line"></i><i class="orb">✦</i></div>';s.goals.forEach((row,i)=>{html+='<div class="portal right '+(n.flowers[i]?'lit':'')+'" style="top:'+y(row)+'px" aria-label="'+(n.flowers[i]?'Lit flower':'Dark flower')+'"><i class="line"></i><i class="orb">✿</i></div>'});q('portals').innerHTML=html;return n}
+function startClock(){state.status='running';state.started=performance.now();state.deadline=state.started+state.remaining;state.lastTick=-1;q('clockState').textContent='남은 시간';q('hint').textContent='해가 지기 전에 모든 꽃을 밝혀요.';const token=++state.token;function frame(now){if(token!==state.token||state.status!=='running')return;state.remaining=state.deadline-now;renderTimer();const sec=Math.ceil(state.remaining/1000);if(sec<=3&&sec>0&&sec!==state.lastTick)sfx('tick');state.lastTick=sec;if(state.remaining<=0){fail();return}state.af=requestAnimationFrame(frame)}state.af=requestAnimationFrame(frame)}
+function turn(i){if(practice)return practiceTap(i);if(calm)return gardenTurn(i);if(state.status!=='ready'&&state.status!=='running')return;if(state.status==='ready')startClock();if(performance.now()>=state.deadline){fail();return}state.tiles[i]=rot(state.tiles[i]);state.turns++;sfx('tap');const n=render();if(n.win)win()}
+function notify({stamp,title,text,primary,secondary,primaryFn,secondaryFn,stats}){q('stamp').hidden=false;q('grove').hidden=q('growth').hidden=q('storyPref').hidden=q('gardenArt').hidden=true;q('stamp').textContent=stamp;q('modalTitle').textContent=title;q('modalText').textContent=text;q('modalPrimary').textContent=primary;q('modalSecondary').textContent=secondary;q('modalPrimary').onclick=()=>{q('overlay').classList.remove('on');primaryFn()};q('modalSecondary').onclick=()=>{q('overlay').classList.remove('on');secondaryFn()};q('modalSecondary').style.display=secondary?'block':'none';q('resultStats').hidden=!stats;q('resultStats').style.display=stats?'flex':'none';q('resultStats').innerHTML=stats?stats.map(([v,l])=>'<div><b>'+v+'</b><small>'+l+'</small></div>').join(''):'';q('overlay').classList.add('on');q('modalPrimary').focus({preventScroll:true})}
+function win(){if(state.status!=='running')return;state.remaining=Math.max(0,state.deadline-performance.now());stopClock();state.status='win';garden.shared++;checkpoint();renderTimer();const bonus=100+Math.floor(state.remaining/100);state.score+=bonus;sfx('win');const final=state.stage===stages.length-1;const now=state.stage+1;if(final){const newBest=state.score>state.best;state.best=Math.max(state.best,state.score);try{localStorage.setItem('bloomBeforeDarkBest',String(state.best))}catch(e){}notify({stamp:'✿',title:'모든 꽃이 피었어요!',text:newBest?'최고 기록을 경신했어요!':'여덟 정원에 새벽이 찾아왔어요.',primary:'다시 도전',secondary:'제목으로',primaryFn:resetRun,secondaryFn:title,stats:[[state.score,'꽃가루'],[state.best,'최고 기록']]})}else notify({stamp:'✿',title:now+'번째 정원 성공',text:'남은 시간 '+(state.remaining/1000).toFixed(1)+'초 · 꽃가루 +'+bonus,primary:'다음 정원',secondary:'제목으로',primaryFn:()=>{state.stage++;loadStage()},secondaryFn:title});q('modalText').textContent+='\n공동 씨앗 +1';finishBoard()}
+function fail(){if(state.status!=='running')return;stopClock();state.status='fail';state.remaining=0;renderTimer();state.hearts--;sfx('lose');q('hearts').textContent='♥'.repeat(state.hearts)+'♡'.repeat(3-state.hearts);if(state.hearts>0)notify({stamp:'☾',title:'밤이 찾아왔어요',text:'남은 목숨 '+state.hearts+'개 · 다시 한번 빛을 이어요.',primary:'이번 정원 다시 도전',secondary:'제목으로',primaryFn:loadStage,secondaryFn:title});else{state.best=Math.max(state.best,state.score);try{localStorage.setItem('bloomBeforeDarkBest',String(state.best))}catch(e){}notify({stamp:'☾',title:'정원이 잠들었어요',text:'랜턴이 꺼졌어요. 다시 꽃을 피워 볼까요?',primary:'다시 시작',secondary:'제목으로',primaryFn:resetRun,secondaryFn:title,stats:[[state.stage,'밝힌 정원'],[state.score,'꽃가루']]})}}
+function pauseDialog(goHome=false){if(!['running','ready'].includes(state.status))return;const old=state.status;if(old==='running')state.remaining=Math.max(1,state.deadline-performance.now());stopClock();state.status='paused';notify({stamp:'☾',title:goHome?'도전을 그만할까요?':'잠깐 쉬어 가요',text:goHome?'제목으로 돌아가면 이번 도전은 끝나요.':'시간을 멈췄어요.',primary:'계속하기',secondary:goHome?'제목으로':'다시 도전',primaryFn:()=>{state.status=old;if(old==='running')startClock()},secondaryFn:goHome?title:resetRun})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!calm&&state.status==='running')pauseDialog(false)});
+function resize(){const s=Math.min(innerWidth/720,innerHeight/1280);const css=getComputedStyle(document.documentElement),t=q('title').style;
+ t.setProperty('--tap',Math.min(100,Math.ceil(44/s))+'px');
+ for(const side of ['top','bottom']){
+ const inset=parseFloat(css.getPropertyValue('--'+side))||0;
+ t.setProperty('--safe-'+side,Math.max(0,(inset-(innerHeight-1280*s)/2)/s)+'px');
+ }
+ q('wrap').style.transform='translate(-50%,-50%) scale('+s+')'}window.addEventListener('resize',resize);resize();updateSound();
+const dust=q('dust').getContext('2d'),particles=Array.from({length:45},(_,i)=>({x:(i*137.3)%720,y:(i*211.7)%1280,r:1+(i%5)*.55,v:.12+(i%7)*.04,p:i*1.63}));let last=0;function animate(t){if(t-last>38){last=t;dust.clearRect(0,0,720,1280);for(const p of particles){const px=(p.x+Math.sin(t/4200+p.p)*11),py=(p.y-t*p.v/25)%1280;dust.globalAlpha=.11+.10*(Math.sin(t/900+p.p)+1);dust.fillStyle='#f4db9c';dust.beginPath();dust.arc(px,(py+1280)%1280,p.r,0,Math.PI*2);dust.fill()}dust.globalAlpha=1}requestAnimationFrame(animate)}requestAnimationFrame(animate);
+const gardenNames=['첫 불빛','고사리 길','달빛 이끼','야생 과수원','쌍둥이 꽃','유리 초원','은빛 나무','마지막 새벽'];
+const SAVE='bloomMobileM1';
+let practice=false,replaying=false,calm=false,storageOk=true;
+const garden={assist:false,shared:0,plots:[],stars:0,petals:0,seeds:0,won:[],pot:false,placed:false,board:null,noStory:false,noLesson:false,elapsed:0,shown:false};
+try{Object.assign(garden,JSON.parse(localStorage.getItem(SAVE)||'{}'))}catch{}
+let since=null;
+function checkpoint(){
+ if(since!==null){garden.elapsed+=performance.now()-since;since=performance.now()}
+ try{localStorage.setItem(SAVE,JSON.stringify(garden))}catch{storageOk=false}
+}
+function saveBoard(){
+ if(!calm||state.status!=='ready')return;
+ garden.board={stage:state.stage,tiles:[...state.tiles],turns:state.turns};
+ checkpoint();
+}
+function stopTime(){checkpoint();since=null}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)stopTime();
+ else if(calm&&state.status==='ready')since=performance.now()
+});
+addEventListener('pagehide',stopTime);
+const potArt=`<svg viewBox="0 0 240 195" role="img" aria-label="별빛 화분"><ellipse cx="120" cy="175" rx="90" ry="11" fill="#0b2529"/><path d="M120 127Q100 56 57 52M121 130Q145 77 185 64M119 127L123 34" fill="none" stroke="#a4ce93" stroke-width="7"/><path d="M114 101Q63 106 72 75Q106 71 114 101M130 88Q128 52 160 52Q160 83 130 88" fill="#98b991"/>${[[54,51],[124,34],[185,62]].map(([x,y])=>'<g transform="translate('+x+' '+y+')">'+Array.from({length:6},(_,i)=>'<ellipse cy="-12" rx="10" ry="15" fill="#ffe5a0" transform="rotate('+i*60+')"/>').join('')+'<circle r="10" fill="#df8b63"/></g>').join('')}<path d="M65 118H175L158 174H82Z" fill="#bc6449"/><rect x="54" y="106" width="132" height="22" rx="8" fill="#e7a274"/><path d="M120 133l5 11 12 3-12 4-5 11-5-11-12-4 12-3Z" fill="#ffde89"/></svg>`;
+const decor=document.createElement('div');decor.id='smallPot';decor.innerHTML=potArt;q('title').append(decor);
+const lamp=5;
+const nearPlots=i=>[i-4,i+4,i%4?i-1:-1,i%4<3?i+1:-1].filter(n=>n>=0&&n<16);
+function communal(){
+ notify({stamp:'',title:'공동 정원 미리보기',text:'이 기기에 저장 · 온라인 참여 준비 중',primary:'제목으로',primaryFn:title});
+ q('stamp').hidden=true;
+ q('grove').hidden=false;
+ drawGrove();
+}
+function drawGrove(message){
+ const plots=garden.plots,lit=i=>i===lamp||plots.includes(i);
+ q('supply').textContent='공동 씨앗 '+garden.shared+'개   ·   꽃 '+plots.length+' / 15';
+ q('plantHint').textContent=message||(!storageOk?'저장 공간을 확인해 주세요.':plots.length===15?'정원이 가득 찼어요!':garden.shared?'빛나는 + 자리에 씨앗을 심어 보세요.':'퍼즐을 한 판 깨면 공동 씨앗을 받아요.');
+ q('plots').replaceChildren();
+ for(let i=0;i<16;i++){
+  const b=document.createElement('button'),near=nearPlots(i).filter(lit);
+  b.type='button';b.className=lit(i)?'grown':near.length?'openPlot':'';
+  b.setAttribute('aria-label',(i+1)+'번 '+(i===lamp?'랜턴':lit(i)?'꽃':near.length?'심을 자리':'빈 땅'));
+  if(lit(i)){
+   for(const n of near){
+    const line=document.createElement('i');
+    line.style.transform='rotate('+({'1':0,'4':90,'-1':180,'-4':270}[n-i])+'deg)';
+    b.append(line);
+   }
+   const art=document.createElement('span');
+   art.innerHTML=i===lamp?'<svg viewBox="0 0 84 84" aria-hidden="true"><path d="M32 22Q42 -4 52 22M42 65V78" stroke="#ffd683" stroke-width="5" fill="none"/><path d="M25 19H59L68 49L54 67H30L16 49Z" fill="#ffc66b" stroke="#fff0ad" stroke-width="4"/><path d="M23 32H61M19 48H65M42 20V66" stroke="#976033" stroke-width="3"/></svg>':'✿';
+   b.append(art);
+  }else b.textContent=near.length?'+':'·';
+  b.onclick=()=>{
+   if(lit(i))return drawGrove(i===lamp?'랜턴 옆에서 시작하세요.':'이미 꽃이 피어 있어요.');
+   if(!near.length)return drawGrove('랜턴이나 꽃의 상하좌우에 심어 주세요.');
+   if(!garden.shared)return drawGrove('퍼즐을 한 판 깨면 공동 씨앗을 받아요.');
+   garden.shared--;plots.push(i);checkpoint();
+   if(!storageOk){plots.pop();garden.shared++;return drawGrove('저장 공간을 확인해 주세요.')}
+   sfx('tap');drawGrove();
+  };
+  q('plots').append(b);
+ }
+}
+q('communal').onclick=communal;
+function paintTitle(){
+ q('communal').textContent='공동 정원 미리보기  ·  씨앗 '+garden.shared;
+ decor.hidden=!garden.placed;
+ q('start').textContent=garden.board?'처음부터 · 시간 무제한':'일반 정원 · 시간 무제한';
+ q('resume').hidden=!garden.board;
+ q('start').classList.toggle('alt',!!garden.board);
+ if(garden.board)q('resume').textContent='이어하기 · '+(garden.board.stage+1)+'번째 정원';
+ q('room').textContent='나의 정원 ✦ '+garden.stars;
+}
+function room(){
+ stopTime();title();
+ const locked=garden.won.length<5;
+ notify({stamp:'✿',title:'나의 정원',text:'별빛 '+garden.stars+'  ·  꽃잎 '+garden.petals+'  ·  씨앗 '+garden.seeds+'\n'+
+ (locked?'서로 다른 정원 5개를 밝히면 씨앗과 장식을 열 수 있어요. ('+garden.won.length+'/5)':garden.placed?'별빛 화분을 정원에 놓았어요.':'작은 별빛 화분을 장식해 보세요.'),
+ primary:locked?'정원으로 돌아가기':!garden.pot?'별빛 20으로 화분 사기':garden.placed?'화분 보관하기':'화분 놓기',
+ primaryFn:()=>{if(locked)return title();if(!garden.pot){if(garden.stars<20)return room();garden.stars-=20;garden.pot=true}else garden.placed=!garden.placed;checkpoint();room()},
+ secondary:locked?'':'제목으로',secondaryFn:title});
+ if(!locked){q('gardenArt').innerHTML=potArt;q('gardenArt').hidden=false}
+}
+function openGarden(level,board=null){
+ calm=true;state.stage=level;loadStage();
+ if(board){state.tiles=board.tiles.slice();state.turns=board.turns;render()}
+ q('play').classList.add('normal');
+
+ q('gardenNo').textContent='정원 '+(level+1)+' / 8';
+ q('gardenName').textContent=['첫 불빛','이슬 길','두 갈래','새벽 숲','별의 뜰','반딧불','달빛 산책','꽃의 밤'][level];
+ q('hearts').textContent='✦ '+garden.stars;
+ q('scoreLabel').textContent='꽃잎 '+garden.petals;
+ q('clockState').textContent='일반 정원 · 시간과 목숨 제한 없음';q('time').textContent='∞';
+ q('desc').textContent='왼쪽 랜턴에서 오른쪽 꽃까지 빛을 이어요.';
+ since=performance.now();hint();saveBoard();
+}
+function hint(){
+ const enabled=garden.assist;
+ q('assist').setAttribute('aria-pressed',String(enabled));
+ q('assist').textContent=enabled?'도움 끄기':'도움받기';
+ const answer=makeSolution(stages[state.stage]);
+ const target=enabled?answer.findIndex((m,i)=>m&&m!==state.tiles[i]):-1;
+ Array.from(q('board').children).forEach((b,i)=>b.classList.toggle('guide',i===target));
+ if(target<0){q('hint').textContent='뿌리를 누르면 시계 방향으로 90° 돌아요.';return}
+ const turns=[1,2,3].find(n=>rotateN(state.tiles[target],n)===answer[target]);
+ q('hint').textContent=Math.floor(target/5)+1+'행 '+(target%5+1)+'열 · 금빛 칸을 '+turns+'번 눌러요.';
+}
+q('assist').onclick=()=>{
+ if(!calm||state.status!=='ready')return;
+ garden.assist=!garden.assist;hint();checkpoint();
+};
+q('restartBoard').onclick=()=>{
+ if(!calm||state.status!=='ready')return;
+ notify({stamp:'↻',title:'이 판을 다시 할까요?',text:'지금 돌린 뿌리만 처음 상태로 돌아가요. 모은 별빛과 씨앗, 꽃은 그대로예요.',primary:'이 판 다시 시작',secondary:'그대로 계속',primaryFn:()=>openGarden(state.stage),secondaryFn:()=>q('restartBoard').focus()});
+};
+function showGrowth(){
+ const n=garden.won.length,goal=n<5?5:stages.length,box=q('growth');
+ const label=n<5?'씨앗과 화분 상점까지 '+(5-n)+'판':!garden.pot?'나의 정원에서 화분 사기':!garden.placed?'나의 정원에 화분 놓기':n===goal?'모든 정원을 밝혔어요':'모든 정원 밝히기까지 '+(goal-n)+'판';
+ box.querySelector('strong').textContent=label;
+ box.querySelector('span').textContent=n+' / '+goal;
+ box.querySelector('div').innerHTML=Array.from({length:goal},(_,i)=>i<n?'<i class="lit"></i>':'<i></i>').join('');
+ box.hidden=false;
+}
+function gardenTurn(i){
+ if(state.status!=='ready')return;
+ state.tiles[i]=rot(state.tiles[i]);state.turns++;sfx('tap');
+ if(!render().win){hint();saveBoard();return}
+ stopTime();state.status='win';garden.shared++;sfx('win');
+ const first=!garden.won.includes(state.stage);
+ if(first){garden.won.push(state.stage);garden.stars+=10;garden.petals++}
+ const unlock=first&&garden.won.length===5;
+ if(unlock)garden.seeds++;
+ const next=(state.stage+1)%8;
+ garden.board={stage:next,tiles:build(stages[next],next),turns:0};
+ checkpoint();
+ notify({stamp:'✿',title:(state.stage===7?'여덟 번째 정원':'꽃이 피었어요')+'!',text:(first?'별빛 +10   ·   꽃잎 +1':'이미 보상을 받은 정원이에요.')+ '\n공동 씨앗 +1'+(unlock?'\n씨앗 +1 · 별빛 화분 해금!':'')+(storageOk?'':'\n저장 공간을 확인해 주세요.'),
+ primary:next?'다음 정원':'첫 정원부터',secondary:'나의 정원',primaryFn:continueGarden,secondaryFn:room});
+ showGrowth();finishBoard();celebrate();
+}
+function continueGarden(){
+ const b=garden.board;if(!b)return title();
+ const go=()=>openGarden(b.stage,b);
+ if(garden.won.length>=5&&garden.elapsed>=180000&&!garden.shown){
+  garden.shown=true;checkpoint();
+  notify({stamp:'☾',title:'잠깐의 쉼',text:'광고 자리 미리보기 · 실제 광고는 없어요.',primary:'광고 없이 계속',secondary:'닫기',primaryFn:go,secondaryFn:go});
+ }else go()
+}
+function newGarden(){
+ const go=()=>openGarden(0);
+ if(garden.noStory)return go();
+ notify({stamp:'✦',title:'해가 지기 전에',text:'마지막 햇살이 랜턴에 남았어요.\n잠든 뿌리를 돌려 여덟 정원의 꽃에 빛을 나눠 주세요.',primary:'첫 꽃 밝히기',secondary:'건너뛰기',primaryFn:go,secondaryFn:go});
+ q('storyPref').hidden=false;q('noStory').checked=garden.noStory;
+}
+q('noStory').onchange=e=>{garden.noStory=e.target.checked;checkpoint()};
+let bloomTimer;
+function celebrate(){
+ const {lit,depth}=network(state.tiles,stages[state.stage]);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const step=620/Math.max(...depth.filter(Number.isFinite));
+ if(!reduced){
+  for(const i of lit){
+   q('board').children[i].animate([
+    {filter:'brightness(1)'},{filter:'brightness(1.65)',boxShadow:'0 0 34px #ffd580',offset:.35},{filter:'brightness(1)'}
+   ],{delay:depth[i]*step,duration:390});
+  }
+  q('portals').querySelectorAll('.right .orb').forEach((flower,k)=>{
+   flower.animate([{scale:1},{scale:1.65,filter:'brightness(1.6)'},{scale:1}],
+    {duration:440,delay:depth[stages[state.stage].goals[k]*5+4]*step});
+  });
+  q('hint').animate([{opacity:.55},{opacity:1}],{duration:360,delay:620,fill:'backwards'});
+ }
+ q('finish').hidden=true;
+ bloomTimer=setTimeout(()=>{q('finish').hidden=false},reduced?500:1100);
+}
+function clearFocus(){
+ clearTimeout(bloomTimer);
+ practice=false;
+ q('play').classList.remove('focusBoard','training','finished','normal');
+ q('lesson').hidden=q('finish').hidden=true;
+ q('board').inert=false;
+}
+function startPractice(replay=false){
+ stopTime();calm=false;state.stage=0;loadStage();practice=true;replaying=replay;
+ state.status='practice';q('play').classList.add('focusBoard','training');
+ q('lesson').hidden=false;q('gardenNo').textContent='시간 제한 없는 연습';
+ q('gardenName').textContent='첫 불빛';q('hearts').textContent='1 / 2';q('scoreLabel').textContent='보상 없는 연습';
+ q('desc').textContent='빛나는 뿌리를 이어 꽃을 피워요';
+ q('hint').textContent='금빛 테두리 칸을 한 번 눌러 돌려요.';
+ q('board').children[11].classList.add('guide');
+}
+function leavePractice(){garden.noLesson=true;checkpoint();title()}
+function practiceTap(i){
+ if(state.status!=='practice')return;
+ const target=state.turns===0?11:13;
+ if(i!==target){q('hint').textContent='↻ 표시가 있는 금빛 칸을 눌러 보세요.';return}
+ state.tiles[i]=rot(state.tiles[i]);state.turns++;sfx('tap');
+ q('board').children[i].classList.remove('guide');
+ if(!render().win){
+  q('board').children[13].classList.add('guide');q('hearts').textContent='2 / 2';
+  q('hint').textContent='빛이 이어졌어요! 다음 금빛 칸도 눌러요.';return;
+ }
+ state.status='trained';garden.noLesson=true;checkpoint();sfx('win');
+ q('lesson').hidden=true;q('finish').hidden=false;q('board').inert=true;
+ q('desc').textContent='랜턴의 빛이 꽃에 닿았어요!';
+ q('hint').textContent='한 번 누를 때마다 뿌리가 90° 돌아요.';
+ q('nextStage').textContent=replaying?'제목으로':'첫 판 시작';
+ q('nextStage').onclick=()=>{if(replaying)return title();clearFocus();newGarden()};
+ q('otherStage').textContent='다시 연습';q('otherStage').onclick=()=>startPractice(replaying);
+}
+function finishBoard(){
+ q('board').querySelector('.guide')?.classList.remove('guide');
+ q('overlay').classList.remove('on');
+ q('play').classList.add('focusBoard','finished');q('board').inert=true;
+ q('finish').hidden=false;q('desc').textContent=q('modalTitle').textContent;
+ q('hint').textContent=q('modalText').textContent.replace('\n공동 씨앗',' · 공동 씨앗');
+ if(calm){
+  const goal=q('growth').querySelector('strong').cloneNode(true);
+  const track=q('growth').querySelector('div').cloneNode(true);
+  track.className='track';q('hint').append(goal,track);
+ }
+ if(calm){q('hearts').textContent='✦ '+garden.stars;q('scoreLabel').textContent='꽃잎 '+garden.petals}
+ q('nextStage').textContent=state.stage===7?q('modalPrimary').textContent:'다음 판';
+ q('otherStage').textContent=q('modalSecondary').textContent;
+ q('nextStage').onclick=()=>q('modalPrimary').click();
+ q('otherStage').onclick=()=>q('modalSecondary').click();
+}
+q('skipLesson').onclick=leavePractice;
+q('start').onclick=()=>{
+ if(!garden.board)return newGarden();
+ notify({stamp:'✦',title:'처음부터 시작할까요?',text:'현재 퍼즐 대신 첫 정원을 열어요. 이미 모은 보상과 화분은 그대로 남아요.',primary:'처음부터',secondary:'돌아가기',primaryFn:newGarden,secondaryFn:title});
+};q('resume').onclick=continueGarden;q('room').onclick=room;
+q('how').onclick=()=>notify({stamp:'✦',title:'빛을 잇는 방법',text:'뿌리를 눌러 90°씩 돌려요. 랜턴과 이어진 길은 금빛으로 빛나요. 모든 꽃을 켜면 성공!\n일반은 무제한, 도전은 첫 탭부터 10초, 목숨 3개예요. 도전 기록은 일반 정원과 별개예요.',primary:'다시 연습',primaryFn:()=>startPractice(true),secondary:'닫기',secondaryFn:title});
+paintTitle();
+if(!garden.noLesson&&!garden.board&&!garden.won.length&&!garden.shared&&!garden.plots.length)startPractice();
+
+// QA: pure functions mirror the actual game, without altering play or score.
+window.BloomPuzzle=Object.freeze({stages,makeSolution,build,network,rotateN});
+</script></body></html>
