@@ -1,0 +1,84 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>달빛 우체국 · Moonlit Post</title>
+<style>
+body{margin:0;background:radial-gradient(ellipse at bottom,#3d3357,#080f24 80%);display:grid;place-items:center;height:100dvh;color:#fff4ce;font-family:system-ui}
+main{position:relative;width:min(100vw,51.3158dvh);box-shadow:0 10px 90px #080d23}
+canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+button{position:absolute;border:1px solid #f7deb580;border-radius:30px;padding:0 15px;height:44px;background:#192039de;color:inherit;font:bold 14px system-ui;cursor:pointer}
+#help{right:4%;top:2%}#go{bottom:5%;left:20%;width:60%;background:#ffe2a6;color:#302445;font-size:17px}
+</style><main><canvas width=780 height=1520></canvas><button id=help>건너뛰기</button><button hidden id=go></button></main>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),help=document.querySelector('#help'),go=document.querySelector('#go')
+g.scale(2,2)
+const route=[[285,310,0,'종탑','첫 편지가 밤을 깨웠어요.'],[92,330,55,'물안개 부두','덕분에 배가 길을 찾았어요.'],[264,250,-85,'지붕 정원','밤에만 피는 꽃이 폈어요.'],[115,240,110,'별빛 서점','마지막 장을 함께 읽어요.'],[304,280,-120,'시계탑','기다리던 시간이 왔어요.'],[160,210,130,'달의 집','이제 당신의 창에도 불이 켜져요.']]
+let level=0,cards=0,tutorial=true,won=false,drag=null,flight=null,ghost=[],attempt=0
+function save(){try{localStorage.moonPost1=JSON.stringify({level,cards,tutorial,won,attempt})}catch{}}
+try{let s=JSON.parse(localStorage.moonPost1);({level,cards,tutorial,won,attempt}=s)}catch{}
+function ui(){
+ help.textContent=tutorial?'건너뛰기':'조작 안내';help.hidden=won;go.hidden=!won
+ go.textContent=level===5?'다시 배달하기':'다음 편지  →'
+ save()
+}
+help.onclick=()=>{tutorial=!tutorial;ui()}
+go.onclick=()=>{level=(level+1)%6;won=false;ghost=[];attempt=0;ui()}
+ui()
+function box(x,y,w,h,col,r=0){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function dot(x,y,r,col){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=col;g.fill()}
+function line(x,y,u,v,col,w=1){g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.strokeStyle=col;g.lineWidth=w;g.stroke()}
+function text(s,x,y,size,col='#fff0cb',font='system-ui'){g.fillStyle=col;g.textAlign='center';g.font='600 '+size+'px '+font;g.fillText(s,x,y)}
+function light(x,y,r){let a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,'#ffda87ac');a.addColorStop(1,'#ffba6300');dot(x,y,r,a)}
+function pos([dx,dy],t){return [195+4*dx*t+route[level][2]*t*t,610-4*dy*t+180*t*t]}
+function point(e){let b=c.getBoundingClientRect();return [(e.clientX-b.left)*390/b.width,(e.clientY-b.top)*760/b.height]}
+function aim(e){let [x,y]=point(e);return [Math.max(-80,Math.min(80,x-drag.x)),Math.min(165,drag.y-y)]}
+c.onpointerdown=e=>{if(won||flight||drag)return;let [x,y]=point(e);drag={x,y,id:e.pointerId,a:[0,0]};c.setPointerCapture(e.pointerId)}
+c.onpointermove=e=>{if(drag?.id===e.pointerId)drag.a=aim(e)}
+c.onpointerup=e=>{if(drag?.id!==e.pointerId)return;let a=aim(e);drag=null;if(a[1]<15)return;flight={a,start:performance.now(),i:0};attempt++}
+c.onlostpointercapture=c.onpointercancel=e=>{if(drag?.id===e.pointerId)drag=null}
+function frame(now){
+let [X,Y,W,name,msg]=route[level],t=now/1000
+let sky=g.createLinearGradient(0,0,0,760)
+;['#101733','#294572','#93648d','#f69a85','#1c2444'].forEach((v,i)=>sky.addColorStop(i/4,v))
+box(0,0,390,760,sky)
+for(let i=1;i<130;i++){g.globalAlpha=.55+.4*Math.sin(t+i);dot(i*137%389,90+i*i*13%390,i%4===0?1.4:.7,'#fff2ce')}g.globalAlpha=1
+light(78,170,95);dot(78,170,34,'#ffe6ab');dot(91,158,32,'#304570')
+for(let k=0;k<3;k++)for(let i=0;i<13;i++){
+let x=i*34-k*9,y=465+k*78-(i*71+k*19)%89,col=['#60436c','#35325a','#161f40'][k]
+box(x,y,33,400,col);box(x+20,y-14,6,19,col);line(x,y,x+16,y-15,col,6);line(x+16,y-15,x+33,y,col,6)
+for(let j=0;j<9;j++){let a=x+6+j%3*9,b=y+9+Math.floor(j/3)*14,on=(i*7+j*5+k)%15<2+cards
+box(a,b,4,8,on?'#ffcf87':'#ffffff15',1);if(on)light(a,b,10)}
+}
+box(0,648,390,112,'#111a35')
+text('MOONLIT   /   POST',85,33,13);text('엽서  '+cards+' / 6',64,60,16)
+text('0'+(level+1)+'   ·   '+name,195,99,21)
+text(W?(W>0?'→  동쪽으로 ':'←  서쪽으로 ')+Math.abs(W):'고요한 밤',195,129,15)
+if(W)for(let i=0;i<9;i++){let x=((t*W+i*73)%460+460)%460-35,y=240+i*30;line(x,y,x+W*.28,y,'#fff5dc77',2)}
+box(X-5,Y+14,10,600-Y,'#442746');light(X,Y,75);box(X-29,Y-29,58,65,'#9e354c',10);box(X-33,Y-36,66,14,'#ff8167',7);box(X-23,Y-6,46,12,'#381e39',5);text('✦',X,Y+27,18)
+for(let p of ghost)dot(...p,2,'#ffe7d09c')
+let x=195,y=610
+if(flight){
+let f=flight
+while(f.i<=Math.min(300,(now-f.start)/9)){
+;[x,y]=pos(f.a,f.i++/100)
+if(Math.hypot(x-X,y-Y)<34){won=true;cards=Math.max(cards,level+1);tutorial=false;flight=null;ghost=[];ui();break}
+if(y>650||x<0||x>390||f.i>300){ghost=[];for(let j=0;j<f.i;j+=4)ghost.push(pos(f.a,j/100));flight=null;x=195;y=610;break}
+}
+if(flight)[x,y]=pos(f.a,(f.i-1)/100)
+}
+if(won){
+light(X,Y,130);for(let i=0;i<16;i++)dot(X+60*Math.cos(i*2+t),Y+60*Math.sin(i*2+t),2,'#fff0ae')
+box(28,442,334,187,'#ffe7c3',15);text('✦   배달 완료   ·   '+attempt+'회',195,491,16,'#a04744')
+text(name+'에서 온 엽서',195,539,23,'#382842','serif');text(msg,195,583,16,'#584057')
+}else{
+if(tutorial&&!flight&&!drag&&!ghost.length){
+box(24,352,342,101,'#131c40ef',16);text('달빛 우체국',195,385,24,'#ffe7b0','serif')
+text('잠든 도시의 창마다 편지로 불을 켜요.',195,414,15)
+text('빨간 우체통에 편지를 보내세요.',195,438,15)
+let k=t%1.6/1.6;line(195,610,218,490,'#ffffff70',3);dot(195+23*k,610-120*k,9,'#fff8dfcc')
+}
+if(drag&&drag.a[1]>0)for(let i=1;i<=12;i++)dot(...pos(drag.a,i*.047),3,'#ffedaf')
+light(x,y,55);box(x-24,y-16,48,32,'#fff1ce',4);line(x-24,y-15,x,y+3,'#bb815c',2);line(x,y+3,x+24,y-15,'#bb815c',2);dot(x,y+3,5,'#ce4551')
+text(ghost.length?'한 번 더!  점선은 지난 편지의 길이에요':'편지를 위로 끌었다 놓으세요',195,686,17)
+text('길게 끌수록 멀리  ·  좌우로 방향 조절',195,719,15,'#c9d7f6')
+}
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script></html>
