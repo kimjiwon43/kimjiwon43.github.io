@@ -26,6 +26,16 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preload" as="image" href="images/hero-spring.jpg">
 <link rel="stylesheet" href="style.css?v=2">
+<style>
+  #bloom{--bg:#0a1828;--ink:#fff4da;--hook:#a8efdc;--pop:#ffdf9d;--on-pop:#0a1828;--pop-low:#b98b50}
+  .shelf .bloom-icon{object-fit:contain;background:#0b2133}
+  @media(min-width:1001px){.shelf{grid-template-columns:repeat(7,1fr)}}
+  @media(max-width:1000px){
+    .shelf .bloom-link{grid-column:1/-1;display:flex;align-items:center;padding:0}
+    .shelf .bloom-icon{width:84px;height:84px;margin:0}
+    .shelf .bloom-link span{padding-left:0}
+  }
+</style>
 </head>
 <body>
 <a class="skip" href="#games">게임으로 바로 가기</a>
@@ -56,6 +66,7 @@
 
 <main>
   <nav class="shelf" id="games" aria-label="게임 고르기">
+    <a class="bloom-link" href="#bloom"><img class="bloom-icon" src="images/bloom-icon.png" alt="" width="600" height="600"><b>달빛 화원</b><span>빛길 퍼즐</span></a>
     <a href="#sanhaeng2"><img src="images/sanhaeng2.jpg" alt="" width="1280" height="720"><b>산행 2</b><span>매달려 오르기</span></a>
     <a href="#room"><img class="up" src="images/room-cover.jpg" alt="" width="630" height="500"><b>남겨진 방</b><span>한옥 청소</span></a>
     <a href="#sugar"><img src="images/sugar.jpg" alt="" width="1024" height="578"><b>설탕성</b><span>탈출 액션</span></a>
@@ -63,6 +74,20 @@
     <a href="#sanhaeng"><img src="images/san.jpg" alt="" width="1024" height="578"><b>산행</b><span>등산 러너</span></a>
     <a href="#museum"><img src="images/museum.jpg" alt="" width="1500" height="1125" loading="lazy"><b>박물관 야간경비</b><span>만드는 중</span></a>
   </nav>
+
+  <section class="game" id="bloom" aria-labelledby="h-bloom">
+    <div class="copy">
+      <h2 id="h-bloom">달빛 화원</h2>
+      <p class="hook">Bloom Before Dark</p>
+      <p>뿌리를 돌려 꽃까지 빛을 이어 주세요. 퍼즐을 풀어 얻은 씨앗을 심고 물을 주면 나만의 화원에 꽃이 피어요.</p>
+      <ul class="facts"><li>무료 개인판 · 4단계 난이도 · 100판</li><li>개인 화원 4구역 · 총 64칸</li><li>공동 화원과 앱스토어 버전은 아직 출시 전이에요.</li></ul>
+      <div class="actions">
+        <a class="btn main" href="https://kimjiwon43.github.io/bloom-before-dark/" target="_blank" rel="noopener">달빛 화원 하기</a>
+        <a class="btn" href="https://kimjiwon43.itch.io/bloom-before-dark-moonlit-garden" target="_blank" rel="noopener">itch.io에서 보기</a>
+      </div>
+    </div>
+    <img class="cover" src="images/bloom-garden.png" alt="달빛 아래 분홍색과 노란색, 파란색 꽃이 만개한 화원" width="1932" height="828" loading="lazy">
+  </section>
 
   <section class="game s2" id="sanhaeng2" aria-labelledby="h-s2">
     <div class="copy">
